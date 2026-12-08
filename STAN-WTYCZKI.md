@@ -118,10 +118,11 @@ Przeglądarka: `playwright-core` z `node_modules` motywu shavPL + systemowy Chro
 
 Po testach sprzątać tylko własne dane testowe (folder „fader” w głównym poziomie należy do użytkownika).
 
-Wydanie wersji (po podbiciu `Version` i `VERSION`):
+Wydanie wersji (po podbiciu `Version` i `VERSION`; potem commit + push do repo):
 ```bash
 cd plugins && W=~/Desktop/Projekty/Wtyczki
-zip -rq ~/Desktop/blendy-media-gallery-pro.zip blendy-media-gallery-pro -x '*.DS_Store' '*/STAN-WTYCZKI.md' '*/API-AI.md'
+rm -f ~/Desktop/blendy-media-gallery-pro.zip
+zip -rq ~/Desktop/blendy-media-gallery-pro.zip blendy-media-gallery-pro -x '*.DS_Store' '*/STAN-WTYCZKI.md' '*/API-AI.md' '*/README.md' '*/.gitignore' '*/.git/*'
 cp -n ~/Desktop/blendy-media-gallery-pro.zip "$W/blendy-media-gallery-pro-wersje/blendy-media-gallery-pro-X.Y.Z.zip"   # archiwum – każda wersja osobno
-rsync -a --delete --exclude .DS_Store blendy-media-gallery-pro/ "$W/blendy-media-gallery-pro/"                       # aktualna wersja
+rsync -a --delete --exclude .DS_Store --exclude .git blendy-media-gallery-pro/ "$W/blendy-media-gallery-pro/"                       # aktualna wersja
 ```
