@@ -1,0 +1,1065 @@
+/* Zarządzanie Biblioteką */
+
+.bmgp-has-tree {
+	--bmgp-w: 220px;
+}
+
+/* --- Panel ------------------------------------------------------------ */
+
+.bmgp-tree {
+	position: absolute;
+	top: 0;
+	bottom: 0;
+	left: 0;
+	z-index: 101;
+	box-sizing: border-box;
+	width: var(--bmgp-w);
+	padding: 12px 10px;
+	/* Kolumna: foldery i tagi przewijają się osobno, więc obie sekcje są zawsze w zasięgu przeciągania. */
+	display: flex;
+	flex-direction: column;
+	overflow: hidden;
+	background: #f6f7f7;
+	border-right: 1px solid #dcdcde;
+	font-size: 13px;
+}
+
+.bmgp-head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	margin: 0 4px 10px;
+}
+
+.bmgp-title {
+	font-weight: 600;
+	font-size: 14px;
+	color: #1d2327;
+}
+
+.bmgp-sort {
+	width: 100%;
+	max-width: none;
+	margin: 0 0 8px;
+}
+
+.bmgp-tree > * {
+	flex: none;
+}
+
+.bmgp-list {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.bmgp-tree > .bmgp-list {
+	flex: 1 1 auto;
+	min-height: 90px;
+	overflow-y: auto;
+	overscroll-behavior: contain;
+}
+
+.bmgp-tree > .bmgp-taglist {
+	flex: 0 1 auto;
+	max-height: 22%; /* jak najwięcej miejsca dla katalogów */
+	min-height: 58px; /* ~2 wiersze – na niskich ekranach lista nie zwija się do jednego tagu */
+}
+
+.bmgp-item {
+	position: relative;
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	margin: 0 0 1px;
+	padding: 5px 6px 5px calc(4px + var(--bmgp-depth, 0) * 14px);
+	border-radius: 4px;
+	color: #1d2327;
+	cursor: pointer;
+	user-select: none;
+}
+
+.bmgp-item:hover {
+	background: #e6e8ea;
+}
+
+.bmgp-item:focus-visible {
+	outline: 2px solid #2271b1;
+	outline-offset: -2px;
+}
+
+.bmgp-item.is-active {
+	background: #2271b1;
+	color: #fff;
+}
+
+.bmgp-tagitem.is-active {
+	background: #8a2be2;
+}
+
+.bmgp-item.is-drop {
+	background: #d5e6f5;
+	box-shadow: inset 0 0 0 2px #2271b1;
+	color: #1d2327;
+}
+
+/* Katalogi nadrzędne – subtelnie: półgruby tekst, wyciszona ikona, oddech między grupami. */
+.bmgp-item.is-root {
+	font-weight: 600;
+}
+
+.bmgp-item.is-root:not(.bmgp-sep + .bmgp-item) {
+	margin-top: 6px;
+}
+
+/* .bmgp-item w selektorze: core ma `[role="treeitem"] span[aria-hidden] { position: absolute; font-size: 20px }`. */
+.bmgp-item .bmgp-icon.dashicons {
+	position: static;
+	flex: none;
+	width: 16px;
+	height: 16px;
+	font-size: 16px;
+	line-height: 16px;
+	margin-right: -2px;
+	color: #8c8f94;
+}
+
+.bmgp-item.is-active .bmgp-icon {
+	color: inherit;
+}
+
+.bmgp-name {
+	flex: 1;
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.bmgp-count {
+	flex: none;
+	font-size: 11px;
+	opacity: 0.7;
+}
+
+.bmgp-acts {
+	display: none;
+	flex: none;
+}
+
+.bmgp-item:hover .bmgp-acts,
+.bmgp-item:focus-within .bmgp-acts {
+	display: flex;
+}
+
+.bmgp-item:hover .bmgp-count,
+.bmgp-item:focus-within .bmgp-count {
+	display: none;
+}
+
+.bmgp-act.dashicons {
+	width: 20px;
+	height: 20px;
+	padding: 0;
+	border: 0;
+	border-radius: 3px;
+	background: none;
+	color: inherit;
+	font-size: 14px;
+	line-height: 20px;
+	cursor: pointer;
+	opacity: 0.75;
+}
+
+.bmgp-act.dashicons:hover {
+	opacity: 1;
+	background: rgba(0, 0, 0, 0.08);
+}
+
+/* Lupka przy katalogu nadrzędnym: zawsze widoczna, ale cicha; stała szerokość = nazwa się nie przesuwa. */
+.bmgp-find.dashicons {
+	flex: none;
+	width: 20px;
+	height: 20px;
+	padding: 0;
+	border: 0;
+	border-radius: 3px;
+	background: none;
+	color: inherit;
+	font-size: 14px;
+	line-height: 20px;
+	cursor: pointer;
+	opacity: 0.35;
+}
+
+.bmgp-item:hover .bmgp-find,
+.bmgp-find:focus-visible {
+	opacity: 0.75;
+}
+
+.bmgp-find.dashicons:hover {
+	opacity: 1;
+	background: rgba(0, 0, 0, 0.08);
+}
+
+.bmgp-find.is-on {
+	opacity: 1;
+	color: #2271b1;
+}
+
+.bmgp-item.is-active .bmgp-find.is-on {
+	color: inherit;
+}
+
+.bmgp-findrow {
+	margin: 2px 0 6px;
+	padding: 0 6px 0 calc(26px + (var(--bmgp-depth, 1) - 1) * 14px); /* wyrównane do nazwy katalogu */
+}
+
+/* Kompaktowe pola (lupka, wybierak): mocny selektor, bo core/WooCommerce podbijają input[type=search] do 30–40 px. */
+.bmgp-tree input.bmgp-find-input,
+.bmgp-tree input.bmgp-pick-input,
+.bmgp-tree input.bmgp-tag-filter {
+	box-sizing: border-box;
+	width: 100%;
+	height: 26px;
+	min-height: 26px;
+	margin: 0;
+	padding: 0 8px;
+	border: 1px solid #c3c4c7;
+	border-radius: 4px;
+	box-shadow: none;
+	background: #fff;
+	font-size: 12px;
+	font-weight: 400;
+	line-height: 24px;
+}
+
+.bmgp-tree input.bmgp-find-input:focus,
+.bmgp-tree input.bmgp-pick-input:focus,
+.bmgp-tree input.bmgp-tag-filter:focus {
+	border-color: #2271b1;
+	box-shadow: none;
+	outline: none;
+}
+
+.bmgp-tree input.bmgp-pick-input,
+.bmgp-tree input.bmgp-tag-filter {
+	margin-bottom: 6px;
+}
+
+.bmgp-sep {
+	height: 1px;
+	margin: 6px 4px;
+	background: #dcdcde;
+}
+
+.bmgp-empty {
+	padding: 4px 6px;
+	color: #646970;
+}
+
+/* Zwijanie drzewa */
+.bmgp-toggle,
+.bmgp-toggle-spacer {
+	flex: none;
+	width: 16px;
+	height: 16px;
+	margin-right: -2px;
+}
+
+.bmgp-toggle {
+	position: relative;
+	padding: 0;
+	border: 0;
+	background: none;
+	color: inherit;
+	cursor: pointer;
+	opacity: 0.6;
+}
+
+.bmgp-toggle::before {
+	content: "";
+	position: absolute;
+	top: 4px;
+	left: 5px;
+	border: 4px solid transparent;
+	border-left: 5px solid currentColor;
+	transition: transform 0.12s;
+	transform-origin: 2px 4px;
+}
+
+.bmgp-toggle.is-open::before {
+	transform: rotate(90deg);
+}
+
+.bmgp-toggle:hover {
+	opacity: 1;
+}
+
+/* Potwierdzenie po upuszczeniu plików */
+.bmgp-item.is-done {
+	animation: bmgp-done 0.9s ease-out;
+}
+
+@keyframes bmgp-done {
+	0% {
+		background: #00a32a;
+		color: #fff;
+	}
+	100% {
+		background: transparent;
+	}
+}
+
+/* Tagi */
+.bmgp-head + .bmgp-tag-filter,
+.bmgp-tag-filter {
+	width: 100%;
+	margin: 0 0 6px;
+}
+
+.bmgp-tag-filter[hidden],
+.bmgp-filterbar[hidden],
+.bmgp-selbar[hidden] {
+	display: none;
+}
+
+.bmgp-list + .bmgp-head {
+	margin-top: 14px;
+	padding-top: 12px;
+	border-top: 1px solid #dcdcde;
+}
+
+.bmgp-hash {
+	flex: none;
+	width: 12px;
+	color: #8c8f94;
+	font-weight: 600;
+}
+
+.bmgp-tagitem.is-active .bmgp-hash {
+	color: inherit;
+}
+
+/* Kampanie pod „Promocje” */
+.bmgp-campaign .bmgp-hash {
+	color: #b26200;
+	font-weight: 400;
+	font-size: 11px;
+}
+
+.bmgp-campwrap {
+	margin: 0;
+}
+
+/* Promocje przewijają się we własnym okienku (~6 wierszy), reszta drzewa zostaje na miejscu. */
+.bmgp-camplist {
+	max-height: 172px;
+	overflow-y: auto;
+	overscroll-behavior: contain;
+	scrollbar-width: thin;
+}
+
+/* Cień na dole = „jest więcej, przewiń”. */
+.bmgp-camplist.is-scroll {
+	border-bottom: 1px solid #dcdcde;
+	box-shadow: inset 0 -8px 8px -8px rgba(0, 0, 0, 0.18);
+}
+
+/* Aktywne filtry */
+.bmgp-filterbar {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 4px;
+	margin: 0 0 8px;
+}
+
+.bmgp-pill {
+	max-width: 100%;
+	padding: 2px 8px;
+	overflow: hidden;
+	border-radius: 10px;
+	background: #2271b1;
+	color: #fff;
+	font-size: 11px;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.bmgp-pill.is-tag {
+	background: #8a2be2;
+}
+
+/* „Wyczyść” w tym samym kształcie co pigułki filtrów, ale neutralnie – nie konkuruje z nimi kolorem. */
+.bmgp-clear {
+	display: inline-flex;
+	align-items: center;
+	gap: 3px;
+	margin: 0;
+	padding: 1px 8px 1px 6px;
+	border: 1px solid #c3c4c7;
+	border-radius: 10px;
+	background: #fff;
+	color: #50575e;
+	font-size: 11px;
+	line-height: 16px;
+	cursor: pointer;
+	transition: background-color 0.12s, border-color 0.12s, color 0.12s;
+}
+
+.bmgp-clear-x {
+	font-size: 13px;
+	line-height: 1;
+	opacity: 0.7;
+}
+
+.bmgp-clear:hover {
+	border-color: #8c8f94;
+	background: #f0f0f1;
+	color: #1d2327;
+}
+
+.bmgp-clear:focus-visible {
+	outline: 2px solid #2271b1;
+	outline-offset: 1px;
+}
+
+/* Pasek zaznaczenia (akcje masowe) */
+.bmgp-selbar {
+	position: relative;
+	margin: 10px 0 0;
+	padding: 8px;
+	border: 1px solid #2271b1;
+	border-radius: 4px;
+	background: #fff;
+	box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+}
+
+.bmgp-selbar .bmgp-selcount {
+	font-weight: 600;
+}
+
+.bmgp-bulk-btns {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 4px;
+	margin: 0 0 6px;
+}
+
+/* Przyciski: pełna szerokość komórki, tekst się nie urywa w pół słowa (tooltip i tak ma pełny opis). */
+.bmgp-bulk-btns .button {
+	min-width: 0;
+	padding: 0 4px;
+	font-size: 12px;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	text-align: center;
+}
+
+.bmgp-bulk-btns .is-promo,
+.bmgp-bulk-btns .bmgp-untag {
+	grid-column: 1 / -1;
+}
+
+.bmgp-bulk-btns .button.is-promo {
+	border-color: #b26200;
+	color: #8a4b00;
+}
+
+.bmgp-bulk-btns .button.is-promo:hover,
+.bmgp-bulk-btns .button.is-promo.is-on {
+	background: #fcf3e6;
+	border-color: #8a4b00;
+	color: #6b3a00;
+}
+
+/* Ostatnie promocje – jeden klik */
+.bmgp-quicks {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 4px;
+	margin: 0 0 6px;
+}
+
+.bmgp-quicks-label {
+	width: 100%;
+	color: #646970;
+	font-size: 11px;
+}
+
+.bmgp-quick {
+	max-width: 100%;
+	padding: 2px 8px;
+	overflow: hidden;
+	border: 1px solid #e0c9a6;
+	border-radius: 10px;
+	background: #fcf3e6;
+	color: #6b3a00;
+	font-size: 11px;
+	line-height: 16px;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	cursor: pointer;
+}
+
+.bmgp-quick:hover,
+.bmgp-quick:focus-visible {
+	border-color: #b26200;
+	background: #f8e5c8;
+}
+
+.bmgp-bulk-btns .button.is-on {
+	background: #f0f6fc;
+	border-color: #2271b1;
+	color: #0a4b78;
+}
+
+.bmgp-selbar .bmgp-hint {
+	color: #646970;
+	font-size: 11px;
+}
+
+.bmgp-selbar .bmgp-notice {
+	padding: 4px 6px;
+	border-radius: 3px;
+	background: #edfaef;
+	color: #00450c;
+}
+
+/* Wybierak: otwiera się w górę, nad listą tagów – panel ma overflow:hidden, więc nie wychodzi poza niego. */
+.bmgp-picker {
+	position: absolute;
+	right: -1px;
+	bottom: calc(100% + 4px);
+	left: -1px;
+	z-index: 5;
+	padding: 6px;
+	border: 1px solid #2271b1;
+	border-radius: 4px;
+	background: #fff;
+	box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+}
+
+.bmgp-pick-list {
+	max-height: 220px;
+	margin: 0;
+	padding: 0;
+	overflow-y: auto;
+	list-style: none;
+	overscroll-behavior: contain;
+}
+
+.bmgp-pick-opt {
+	padding: 4px 6px;
+	border-radius: 3px;
+	font-size: 12px;
+	line-height: 1.4;
+	/* Długie nazwy i ścieżki zawijamy – w wąskim panelu ucięcie chowało właśnie ich koniec. */
+	white-space: normal;
+	overflow-wrap: anywhere;
+	cursor: pointer;
+}
+
+.bmgp-pick-opt:hover {
+	background: #f0f6fc;
+}
+
+/* Podświetlenie klawiaturą (= co weźmie Enter) – jedno, wyraźne; mysz tylko delikatnie. */
+.bmgp-pick-opt.is-hl,
+.bmgp-pick-opt.is-hl:hover {
+	background: #2271b1;
+	color: #fff;
+}
+
+.bmgp-pick-opt.is-new {
+	font-weight: 600;
+}
+
+.bmgp-pick-opt.is-muted:not(.is-hl):not(:hover) {
+	color: #646970;
+}
+
+.bmgp-selbar p {
+	margin: 0 0 6px;
+	font-size: 12px;
+	line-height: 1.4;
+}
+
+.bmgp-selbar p:last-child {
+	margin: 0;
+}
+
+/* Tagi w szczegółach pliku */
+.bmgp-chips {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 4px;
+	min-height: 30px;
+	padding: 3px;
+	box-sizing: border-box;
+	border: 1px solid #8c8f94;
+	border-radius: 4px;
+	background: #fff;
+	cursor: text;
+}
+
+.bmgp-chips:focus-within {
+	border-color: #2271b1;
+	box-shadow: 0 0 0 1px #2271b1;
+}
+
+.bmgp-chip {
+	display: inline-flex;
+	align-items: center;
+	gap: 2px;
+	padding: 1px 2px 1px 8px;
+	border-radius: 10px;
+	background: #f0e6fb;
+	color: #50178a;
+	font-size: 12px;
+	line-height: 20px;
+}
+
+.bmgp-chip-x {
+	width: 18px;
+	height: 18px;
+	padding: 0;
+	border: 0;
+	border-radius: 50%;
+	background: none;
+	color: inherit;
+	font-size: 14px;
+	line-height: 18px;
+	cursor: pointer;
+}
+
+.bmgp-chip-x:hover {
+	background: rgba(80, 23, 138, 0.15);
+}
+
+/* Mocniejszy selektor: style WP dla pól w .compat-item / .media-sidebar nadpisują zwykłe klasy. */
+.compat-item .bmgp-chips input.bmgp-chip-input,
+.compat-item .bmgp-chips input.bmgp-chip-input:focus,
+.bmgp-chips input.bmgp-chip-input,
+.bmgp-chips input.bmgp-chip-input:focus {
+	flex: 1 1 70px;
+	width: auto;
+	min-width: 70px;
+	min-height: 24px;
+	margin: 0;
+	padding: 0 4px;
+	border: 0;
+	border-radius: 0;
+	box-shadow: none;
+	background: transparent;
+	outline: none;
+}
+
+.bmgp-drag {
+	padding: 6px 10px;
+	border-radius: 4px;
+	background: #2271b1;
+	color: #fff;
+	font-size: 12px;
+	font-weight: 600;
+	white-space: nowrap;
+	box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+	pointer-events: none;
+}
+
+/* Alt/⌥ podczas przeciągania = dodanie do katalogu (plik zostaje też tam, gdzie był). */
+.bmgp-drag.is-copy {
+	background: #00a32a;
+}
+
+/* Katalogi w szczegółach pliku: etykiety ścieżek (szare – tagi są fioletowe) + select pod spodem. */
+.bmgp-fchips {
+	cursor: default;
+}
+
+.bmgp-fchip {
+	background: #f0f0f1;
+	color: #1d2327;
+	max-width: 100%;
+}
+
+.bmgp-fchip-x {
+	flex: 0 0 18px;
+	width: 18px;
+	height: 18px;
+	padding: 0;
+	border: 0;
+	border-radius: 50%;
+	background: none;
+	color: inherit;
+	font-size: 14px;
+	line-height: 18px;
+	cursor: pointer;
+}
+
+.bmgp-fchip-x:hover {
+	background: rgba(0, 0, 0, 0.1);
+}
+
+.bmgp-fchips-none {
+	padding: 0 6px;
+	color: #646970;
+	font-size: 12px;
+	line-height: 22px;
+}
+
+.compat-item select.bmgp-folder-add {
+	width: 100%;
+	max-width: 100%;
+	margin-top: 4px;
+}
+
+/* --- Okno modalne wp.media: przesuwamy treść w prawo ------------------- */
+
+.media-modal .bmgp-has-tree > .media-toolbar,
+.media-modal .bmgp-has-tree:not(.has-load-more) .attachments,
+.media-modal .bmgp-has-tree.has-load-more .attachments-wrapper,
+.media-modal .bmgp-has-tree > .uploader-inline {
+	left: var(--bmgp-w);
+}
+
+/* --- Biblioteka mediów (upload.php, tryb siatki) ----------------------- */
+
+/* Siatka przewija się całym oknem; overflow przodków blokowałby sticky panelu. */
+.media-frame.mode-grid,
+.media-frame.mode-grid .media-frame-content {
+	overflow: visible;
+}
+
+/* Panel w lewej kolumnie, cała reszta przeglądarki w prawej. */
+.media-frame.mode-grid .attachments-browser.bmgp-has-tree {
+	display: grid;
+	grid-template-columns: var(--bmgp-w) minmax(0, 1fr);
+	column-gap: 16px;
+	align-items: start;
+	/* Core daje tu overflow:hidden – wtedy sticky liczy się względem przeglądarki, a nie okna
+	   (panel był przesunięty w dół i nie przyklejał się przy przewijaniu). */
+	overflow: visible;
+}
+
+.media-frame.mode-grid .bmgp-has-tree > * {
+	grid-column: 2;
+}
+
+/* Tryb „Zaznaczanie wielu”: po przewinięciu core przypina pasek (.fixed → position:fixed, right:20px)
+   i nadaje mu inline szerokość CAŁEJ przeglądarki (media-grid.js fixPosition) – razem z kolumną panelu.
+   Przyciski „Usuń / Anuluj” lądowały pod panelem. Szerokości nie ruszamy (JS core i tak by ją nadpisał):
+   treść przesuwamy paddingiem za panel, a pas pod panelem obcinamy. */
+.media-frame.mode-grid .attachments-browser.bmgp-has-tree.fixed > .media-toolbar {
+	box-sizing: border-box;
+	padding-left: calc(var(--bmgp-w) + 16px + 10px);
+	clip-path: inset(0 -20px -20px calc(var(--bmgp-w) + 16px));
+}
+
+.media-frame.mode-grid .bmgp-has-tree > .bmgp-tree {
+	grid-column: 1;
+	grid-row: 1 / span 20;
+	position: sticky;
+	top: 46px;
+	bottom: auto;
+	height: calc(100vh - 46px - 16px);
+	margin-top: 12px; /* = margin-top natywnego .media-toolbar.wp-filter */
+	border: 1px solid #dcdcde;
+	border-radius: 4px;
+}
+
+/* Filtr dla telefonu w pasku WP – na szerokich ekranach jest panel. */
+.bmgp-mobile-filter {
+	display: none;
+}
+
+/* Wąskie ekrany: panel zabiera za dużo miejsca – chowamy go, zostaje jeden select w pasku filtrów. */
+@media screen and (max-width: 900px) {
+	.media-toolbar select.bmgp-mobile-filter {
+		display: inline-block;
+		max-width: 100%;
+	}
+
+	.bmgp-has-tree > .bmgp-tree {
+		display: none;
+	}
+
+	.media-modal .bmgp-has-tree > .media-toolbar,
+	.media-modal .bmgp-has-tree:not(.has-load-more) .attachments,
+	.media-modal .bmgp-has-tree.has-load-more .attachments-wrapper,
+	.media-modal .bmgp-has-tree > .uploader-inline {
+		left: 0;
+	}
+
+	.media-frame.mode-grid .attachments-browser.bmgp-has-tree {
+		display: block;
+	}
+}
+
+/* --- Menu prawego kliku -------------------------------------------------- */
+
+.bmgp-ctx {
+	position: fixed;
+	z-index: 200000; /* nad oknem wp.media (160000) */
+	box-sizing: border-box;
+	width: 240px;
+	padding: 4px;
+	border: 1px solid #c3c4c7;
+	border-radius: 6px;
+	background: #fff;
+	box-shadow: 0 6px 24px rgba(0, 0, 0, 0.18);
+	color: #1d2327;
+	font-size: 13px;
+	line-height: 1.4;
+}
+
+.bmgp-ctx[hidden] {
+	display: none;
+}
+
+.bmgp-ctx-head {
+	padding: 4px 8px 6px;
+	overflow: hidden;
+	border-bottom: 1px solid #f0f0f1;
+	margin-bottom: 4px;
+	color: #646970;
+	font-size: 11px;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.bmgp-ctx-label {
+	padding: 2px 8px;
+	color: #8c8f94;
+	font-size: 11px;
+	text-transform: uppercase;
+	letter-spacing: 0.03em;
+}
+
+.bmgp-ctx-item {
+	display: block;
+	box-sizing: border-box;
+	width: 100%;
+	padding: 5px 8px;
+	overflow: hidden;
+	border: 0;
+	border-radius: 4px;
+	background: none;
+	color: inherit;
+	font: inherit;
+	text-align: left;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	cursor: pointer;
+}
+
+.bmgp-ctx-item:hover,
+.bmgp-ctx-item:focus-visible {
+	background: #2271b1;
+	color: #fff;
+	outline: none;
+}
+
+.bmgp-ctx-item.is-promo {
+	color: #6b3a00;
+}
+
+.bmgp-ctx-item.is-promo:hover,
+.bmgp-ctx-item.is-promo:focus-visible {
+	background: #b26200;
+	color: #fff;
+}
+
+.bmgp-ctx-item.is-sub {
+	color: #50575e;
+}
+
+.bmgp-ctx-sep {
+	height: 1px;
+	margin: 4px 2px;
+	background: #f0f0f1;
+}
+
+/* Wybierak w menu: w miejscu, nie wyskakuje nad element (jak w pasku zaznaczenia). */
+.bmgp-ctx .bmgp-picker {
+	position: static;
+	padding: 2px;
+	border: 0;
+	box-shadow: none;
+}
+
+.bmgp-ctx input.bmgp-pick-input {
+	box-sizing: border-box;
+	width: 100%;
+	height: 26px;
+	min-height: 26px;
+	margin: 0 0 4px;
+	padding: 0 8px;
+	border: 1px solid #c3c4c7;
+	border-radius: 4px;
+	box-shadow: none;
+	background: #fff;
+	font-size: 12px;
+	line-height: 24px;
+}
+
+.bmgp-ctx input.bmgp-pick-input:focus {
+	border-color: #2271b1;
+	box-shadow: none;
+	outline: none;
+}
+
+/* --- Pigułki filtrów z × ----------------------------------------------- */
+.bmgp-pill {
+	display: inline-flex;
+	align-items: center;
+	gap: 2px;
+	padding-right: 2px;
+}
+
+.bmgp-pill-text {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.bmgp-pill-x {
+	flex: none;
+	width: 16px;
+	height: 16px;
+	padding: 0;
+	border: 0;
+	border-radius: 50%;
+	background: transparent;
+	color: inherit;
+	font-size: 13px;
+	line-height: 16px;
+	cursor: pointer;
+	opacity: 0.75;
+}
+
+.bmgp-pill-x:hover,
+.bmgp-pill-x:focus-visible {
+	background: rgba(255, 255, 255, 0.25);
+	opacity: 1;
+}
+
+/* --- Okienko importu zdjęć produktu ------------------------------------ */
+.bmgp-dlg-overlay {
+	position: fixed;
+	inset: 0;
+	z-index: 200001; /* nad wp.media (160000) i menu kontekstowym */
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	padding: 16px;
+	background: rgba(0, 0, 0, 0.45);
+}
+
+.bmgp-dlg {
+	display: flex;
+	flex-direction: column;
+	box-sizing: border-box;
+	width: 100%;
+	max-width: 520px;
+	max-height: calc(100vh - 32px);
+	background: #fff;
+	border-radius: 6px;
+	box-shadow: 0 10px 40px rgba(0, 0, 0, 0.25);
+	font-size: 13px;
+}
+
+.bmgp-dlg-title {
+	margin: 0;
+	padding: 16px 20px 8px;
+	font-size: 16px;
+}
+
+.bmgp-dlg-body {
+	padding: 4px 20px;
+	overflow-y: auto;
+}
+
+.bmgp-dlg-search {
+	width: 100%;
+	margin: 0 0 8px;
+}
+
+.bmgp-dlg-list {
+	margin: 0 0 12px;
+	padding: 0;
+	list-style: none;
+	border: 1px solid #dcdcde;
+	border-radius: 4px;
+	max-height: 260px;
+	overflow-y: auto;
+}
+
+.bmgp-dlg-list li + li {
+	border-top: 1px solid #f0f0f1;
+}
+
+.bmgp-dlg-list label {
+	display: grid;
+	grid-template-columns: auto 1fr;
+	column-gap: 8px;
+	padding: 7px 10px;
+	cursor: pointer;
+}
+
+.bmgp-dlg-list input {
+	grid-row: span 2;
+	margin: 2px 0 0;
+}
+
+.bmgp-dlg-list li:hover {
+	background: #f6f7f7;
+}
+
+.bmgp-dlg-list li.is-off {
+	opacity: 0.55;
+}
+
+.bmgp-dlg-name {
+	font-weight: 600;
+}
+
+.bmgp-dlg-meta,
+.bmgp-dlg-note,
+.bmgp-dlg-empty {
+	color: #646970;
+	font-size: 12px;
+}
+
+.bmgp-dlg-empty {
+	padding: 10px;
+}
+
+.bmgp-dlg-variants label {
+	display: block;
+	margin: 0 0 6px;
+}
+
+.bmgp-dlg-label {
+	margin: 0 0 6px;
+	font-weight: 600;
+}
+
+.bmgp-dlg-note {
+	margin: 4px 0 8px;
+}
+
+.bmgp-dlg-done {
+	margin: 8px 0;
+	font-size: 14px;
+}
+
+.bmgp-dlg-actions {
+	display: flex;
+	justify-content: flex-end;
+	gap: 8px;
+	padding: 12px 20px 16px;
+}
