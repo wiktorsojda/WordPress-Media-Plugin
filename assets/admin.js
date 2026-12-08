@@ -673,7 +673,7 @@
 				// (krótszy pasek akcji = nazwa i lupka mieszczą się bez ścisku).
 				acts = el( 'span', { className: 'bmgp-acts' }, [
 					isProduct ? iconButton( 'import', 'download', 'Zaczytaj zdjęcia produktu ze sklepu' ) : null,
-					iconButton( 'add', 'plus-alt2', isPromo ? 'Nowa promocja' : isProducts ? 'Dodaj produkt (z podfolderami)' : 'Dodaj podkatalog' ),
+					iconButton( 'add', 'plus-alt2', isPromo ? 'Nowa promocja' : isProducts ? 'Dodaj produkt lub katalog (podfoldery tylko dla produktu ze sklepu)' : 'Dodaj podkatalog' ),
 					folder.core ? null : iconButton( 'rename', 'edit', 'Zmień nazwę' ),
 					folder.core ? null : iconButton( 'delete', 'trash', 'Usuń katalog' ),
 				] );
@@ -1595,7 +1595,7 @@
 
 		createFolder: function ( parent ) {
 			var isProduct = parent && parent === store.state.productsRoot;
-			var name = window.prompt( isProduct ? 'Nazwa produktu (podfoldery utworzą się same):' : parent ? 'Nazwa podkatalogu:' : 'Nazwa nowego katalogu:' );
+			var name = window.prompt( isProduct ? 'Nazwa produktu lub katalogu (podfoldery Warianty / Zdjęcia sklepu / Slidery powstaną tylko, gdy nazwa pasuje do produktu w sklepie):' : parent ? 'Nazwa podkatalogu:' : 'Nazwa nowego katalogu:' );
 			if ( name && name.trim() ) {
 				if ( parent ) {
 					store.open[ parent ] = true;

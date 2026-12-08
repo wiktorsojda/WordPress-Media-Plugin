@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Zarządzanie Biblioteką
  * Description: Lekkie katalogi, tagi i promocje dla Biblioteki Mediów: drzewo w każdym oknie wp.media, przeciąganie na folder lub promocję, akcje masowe i menu pod prawym przyciskiem, wgrywanie od razu do folderu z tagiem, sortowanie wg wagi pliku.
- * Version:     2.10.0
+ * Version:     2.10.1
  * Author:      Wiktor Sojda
  * Requires at least: 6.4
  * Requires PHP: 7.4
@@ -13,7 +13,7 @@ defined( 'ABSPATH' ) || exit;
 
 final class Blendy_Media_Folders {
 
-	const VERSION   = '2.10.0';
+	const VERSION   = '2.10.1';
 	const FOLDER    = 'media_folder';
 	const TAG       = 'media_tag';
 	const SIZE_META = '_blendy_attachment_filesize';
@@ -656,6 +656,7 @@ final class Blendy_Media_Folders {
 			$score = ( $lower === $needle ? 0 : 1000 ) + ( 'publish' === $r->post_status ? 0 : 100 ) + mb_strlen( $title );
 			$item  = array( (int) $r->ID, $title, $r->post_status, $score );
 			if ( preg_match( $word, $lower ) ) {
+				$item[] = true; // nazwa zawiera frazę jako całe słowa
 				$scored[] = $item;
 			} else {
 				$loose[] = $item;
@@ -679,6 +680,7 @@ final class Blendy_Media_Folders {
 				'type'     => ( $type && ! is_wp_error( $type ) ) ? $type[0]->slug : 'simple',
 				'images'   => count( $img['packshots'] ) + count( $img['variants'] ),
 				'variants' => array_values( array_unique( array_filter( $img['labels'] ) ) ),
+				'word'     => ! empty( $p[4] ), // dopasowanie całymi słowami (a nie tylko „zawiera”)
 			);
 		}
 		return $out;
@@ -1038,8 +1040,17 @@ final class Blendy_Media_Folders {
 		$root     = (int) get_option( self::OPT_ROOT, 0 );
 		$products = array();
 		if ( $root && $parent === $root ) {
-			self::ensure_product_subfolders( $id );
 			$products = self::product_matches_for( $name );
+			// Podfoldery (Warianty / Zdjęcia sklepu / Slidery) tylko dla prawdziwego produktu ze sklepu.
+			// Katalog typu „Strona sklepu” w „Produkty” zostaje zwykłym katalogem; podfoldery dołożą się
+			// później same, jeśli zaczytasz do niego zdjęcia produktu (ikona ⬇).
+			$is_product = false;
+			foreach ( $products as $p ) {
+				$is_product = $is_product || $p['word'];
+			}
+			if ( $is_product ) {
+				self::ensure_product_subfolders( $id );
+			}
 		}
 		return array(
 			'id'       => $id,
@@ -1249,6 +1260,8 @@ final class Blendy_Media_Folders {
 		}
 		// 'split' = każdy wariant we własnym katalogu w „Warianty”, inaczej wszystkie razem.
 		$split = isset( $_POST['variants'] ) && 'split' === $_POST['variants'];
+
+		self::ensure_product_subfolders( $folder ); // import = to jest produkt, więc teraz podfoldery mają sens
 
 		$map    = apply_filters(
 			'bmgp_product_image_map',
